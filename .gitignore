@@ -1,0 +1,18 @@
+cat >> .gitignore <<'EOF'
+node_modules/
+dist/
+coverage/
+
+.env
+.env.*
+!.env.example
+
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+.DS_Store
+*.log
+EOF
