@@ -3,7 +3,7 @@ import { mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { z } from 'zod'
 import { readCsv } from './csv.ts'
-import { driverSchema, truckSchema, type Driver, type Truck } from './models.ts'
+import { driverSchema, truckSchema, type Assignment, type Driver, type Truck } from './models.ts'
 
 const schema = `
   CREATE TABLE IF NOT EXISTS metadata (key TEXT PRIMARY KEY) STRICT;
@@ -96,5 +96,19 @@ export function trucks(db: Database.Database): Truck[] {
     ORDER BY t.truck_id
   `).all().map(t => ({
     ...t, refrigerated: !!t.refrigerated, hazmat_approved: !!t.hazmat_approved, available: !!t.available,
+  }))
+}
+
+type StoredAssignment = Omit<Assignment, 'driver' | 'truck'> & { driver_id: string; truck_id: string }
+
+export function assignments(db: Database.Database, orderId?: string): Assignment[] {
+  const rows = orderId === undefined
+    ? db.prepare<[], StoredAssignment>('SELECT * FROM assignments ORDER BY order_id').all()
+    : db.prepare<[string], StoredAssignment>('SELECT * FROM assignments WHERE order_id = ?').all(orderId)
+  if (!rows.length) return []
+  const staff = new Map(drivers(db).map(d => [d.driver_id, d]))
+  const fleet = new Map(trucks(db).map(t => [t.truck_id, t]))
+  return rows.map(({ driver_id, truck_id, ...row }) => ({
+    ...row, driver: staff.get(driver_id)!, truck: fleet.get(truck_id)!,
   }))
 }
