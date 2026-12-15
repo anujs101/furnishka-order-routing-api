@@ -1,0 +1,26 @@
+{
+  "name": "furnishka-order-routing-api",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.6.0"
+  },
+  "scripts": {
+    "dev": "node --watch src/server.ts",
+    "start": "node src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "better-sqlite3": "~13.2.0",
+    "csv-parse": "~7.0.3",
+    "fastify": "~5.12.9",
+    "zod": "~4.6.7"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "~9.6.0",
+    "@types/node": "~24.19.5",
+    "typescript": "~7.0.2",
+    "vitest": "~5.1.2"
+  }
+}
