@@ -1,3 +1,7 @@
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { onTestFinished } from 'vitest'
 import type { Driver, Order, Truck } from '../src/models.ts'
 
 export const order: Order = {
@@ -14,4 +18,10 @@ export const driver: Driver = {
 export const truck: Truck = {
   truck_id: 'T', type: 'mini', depot: 'DEL', capacity_kg: 750, capacity_m3: 4,
   gvw_kg: 1800, refrigerated: false, hazmat_approved: false, status: 'available', available: true,
+}
+
+export function tempDir() {
+  const dir = mkdtempSync(join(tmpdir(), 'routing-'))
+  onTestFinished(() => rmSync(dir, { recursive: true, force: true }))
+  return dir
 }
