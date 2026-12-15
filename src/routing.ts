@@ -78,7 +78,11 @@ function atDepot(order: Order, drivers: Driver[], trucks: Truck[], distance: num
   }
   if (remaining === -Infinity) return { rule: 'LICENCE', message: 'The suitable trucks require an HMV driver.' }
   if (!candidates.length) {
-    return { rule: 'HOURS', message: `Trip needs ${hours.toFixed(2)} h. Eligible drivers have at most ${Math.max(0, remaining).toFixed(2)} h left.` }
+    const left = Math.max(0, remaining)
+    const message = hours.toFixed(2) === left.toFixed(2)
+      ? 'Trip exceeds the nine-hour driving limit by less than a minute.'
+      : `Trip needs ${hours.toFixed(2)} h. Eligible drivers have at most ${left.toFixed(2)} h left.`
+    return { rule: 'HOURS', message }
   }
   return candidates
 }

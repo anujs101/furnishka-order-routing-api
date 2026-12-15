@@ -1,7 +1,8 @@
+import type Database from 'better-sqlite3'
 import Fastify, { type FastifyReply } from 'fastify'
 import { z } from 'zod'
 import { assignmentService, type Outcome } from './assignments.ts'
-import { drivers, openDatabase, trucks } from './db.ts'
+import { drivers, trucks } from './db.ts'
 import type { Assignment } from './models.ts'
 
 const filter = z.strictObject({ available: z.enum(['true', 'false']).optional() })
@@ -25,7 +26,7 @@ function send(reply: FastifyReply, result: Outcome) {
   return reply.code(statusCode).send(body)
 }
 
-export function buildApp(db = openDatabase(), logger = false) {
+export function buildApp(db: Database.Database, logger = false) {
   const app = Fastify({ logger })
   const service = assignmentService(db)
   app.addHook('onClose', async () => db.close())
@@ -64,11 +65,8 @@ export function buildApp(db = openDatabase(), logger = false) {
 
   type ByOrder = { Params: { order_id: string } }
   app.get('/assignments', () => service.list().map(present))
-  app.get<ByOrder>('/assignments/:order_id', (request, reply) => {
-    const [assignment] = service.list(request.params.order_id)
-    if (!assignment) return reply.code(404).send({ error: { code: 'NOT_FOUND', message: 'Assignment not found.' } })
-    return present(assignment)
-  })
+  app.get<ByOrder>('/assignments/:order_id', (request, reply) =>
+    send(reply, service.find(request.params.order_id)))
   app.delete<ByOrder>('/assignments/:order_id', (request, reply) =>
     send(reply, service.transition(request.params.order_id, 'CANCELLED')))
   app.post<ByOrder>('/assignments/:order_id/complete', (request, reply) =>

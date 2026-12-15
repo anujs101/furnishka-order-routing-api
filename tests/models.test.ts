@@ -5,7 +5,8 @@ import { driver, order, truck } from './fixtures.ts'
 test('orders require typed, complete dictionary fields and valid coordinates', () => {
   expect(orderSchema.parse({ ...order, pickup_lat: -90, drop_lon: 180 })).toBeDefined()
   for (const patch of [
-    { order_id: ' ' }, { customer: undefined }, { pickup_lat: 91 }, { drop_lon: -181 },
+    { order_id: ' ' }, { order_id: '..' }, { order_id: 'x'.repeat(101) }, { order_id: '\ud800' },
+    { customer: undefined }, { pickup_lat: 91 }, { drop_lon: -181 },
     { pickup_lon: Infinity }, { drop_lat: NaN }, { priority: 'rush' }, { hazmat: 'false' },
     { weight_kg: '1' }, { weight_kg: 0 }, { weight_kg: -1 }, { volume_m3: 0 }, { volume_m3: -1 },
   ]) {

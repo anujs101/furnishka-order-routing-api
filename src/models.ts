@@ -37,7 +37,8 @@ export const truckSchema = z.strictObject({
 })
 
 export const orderSchema = z.strictObject({
-  order_id: text,
+  // IDs must round-trip through the assignment URL and SQLite's UTF-8 encoding.
+  order_id: text.max(100).refine(id => id !== '.' && id !== '..' && id.isWellFormed(), 'Invalid order ID'),
   customer: text,
   pickup_lat: latitude,
   pickup_lon: longitude,
@@ -54,7 +55,7 @@ export type Order = z.infer<typeof orderSchema>
 export type Driver = z.infer<typeof driverSchema> & { available: boolean }
 export type Truck = z.infer<typeof truckSchema> & { available: boolean }
 
-export type Selection = {
+type Selection = {
   driver: Driver
   truck: Truck
   distance_km: number

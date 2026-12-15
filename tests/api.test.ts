@@ -60,6 +60,8 @@ test('bad requests, unknown assignments and impossible loads have distinct error
   const request = { method: 'POST', url: '/orders/route' } as const
   const malformed = await app.inject({ ...request, headers: { 'content-type': 'application/json' }, payload: '{' })
   expect(malformed.statusCode).toBe(400)
+  const tooLong = await app.inject({ ...request, payload: { ...order, order_id: 'x'.repeat(101) } })
+  expect(tooLong.statusCode).toBe(400)
   const invalid = await app.inject({ ...request, payload: { ...order, hazmat: 'false' } })
   expect(invalid.statusCode).toBe(400)
   expect(invalid.json().error.details[0].field).toBe('hazmat')

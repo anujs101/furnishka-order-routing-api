@@ -37,7 +37,7 @@ test('capacity, licence and driving hours use exact thresholds before rounding',
   expect(route(order, [driver], [heavy])).toMatchObject({ blockers: [{ rule: 'LICENCE' }] })
   expect(route(order, [{ ...driver, licence_class: 'HMV' }], [heavy])).toHaveProperty('selection')
   expect(route({ ...order, drop_lat: order.drop_lat + 0.0001 }, [tired], [truck]))
-    .toMatchObject({ blockers: [{ rule: 'HOURS' }] })
+    .toMatchObject({ blockers: [{ rule: 'HOURS', message: expect.stringContaining('less than a minute') }] })
 })
 
 test('cold hazmat requires both truck capabilities and a certified driver', () => {

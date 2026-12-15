@@ -16,7 +16,7 @@ export function readCsv(path: string, schema: z.ZodObject) {
       if (field instanceof z.ZodBoolean && (value === 'true' || value === 'false')) {
         return [key, value === 'true']
       }
-      if (field instanceof z.ZodNumber && value !== '') return [key, Number(value)]
+      if (field instanceof z.ZodNumber && value.trim() !== '') return [key, Number(value)]
       return [key, value]
     })))
   } catch (error) {

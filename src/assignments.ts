@@ -12,7 +12,12 @@ type Failure = {
 export type Outcome = { assignment: Assignment; created: boolean } | { error: Failure }
 
 export function assignmentService(db: Database.Database) {
-  const list = db.transaction((id?: string) => assignments(db, id))
+  const list = db.transaction(() => assignments(db))
+  function find(id: string): Outcome {
+    const [assignment] = assignments(db, id)
+    if (!assignment) return { error: { code: 'NOT_FOUND', message: 'Assignment not found.' } }
+    return { assignment, created: false }
+  }
 
   const reserve = db.transaction((order: Order, firstPayload: string): Outcome => {
     const id = order.order_id
@@ -63,9 +68,9 @@ export function assignmentService(db: Database.Database) {
   }
 
   const transition = db.transaction((id: string, status: 'CANCELLED' | 'COMPLETED'): Outcome => {
-    const current = assignments(db, id)[0]
-    if (!current) return { error: { code: 'NOT_FOUND', message: 'Assignment not found.' } }
-    if (current.status === status) return { assignment: current, created: false }
+    const result = find(id)
+    if ('error' in result || result.assignment.status === status) return result
+    const current = result.assignment
     if (current.status !== 'ACTIVE') {
       return { error: { code: 'CONFLICT', message: `Assignment is already ${current.status}.` } }
     }
@@ -74,8 +79,8 @@ export function assignmentService(db: Database.Database) {
       db.prepare('UPDATE drivers SET hours_driven_today = hours_driven_today + ? WHERE driver_id = ?')
         .run(current.estimated_hours, current.driver.driver_id)
     }
-    return { assignment: assignments(db, id)[0], created: false }
+    return find(id)
   }).immediate
 
-  return { list, submit, transition }
+  return { list, find: db.transaction(find), submit, transition }
 }
